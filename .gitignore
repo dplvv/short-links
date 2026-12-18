@@ -1,0 +1,11 @@
+/target/
+/data/
+/exports/
+/out/
+*.class
+*.log
+*.iml
+.idea/
+.vscode/
+.DS_Store
+.env
