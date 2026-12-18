@@ -18,8 +18,21 @@ jobs:
           cache: maven
       - name: Компиляция, JUnit, упаковка и проверка стиля
         run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Проверка создания ссылки и повторного запуска JAR
+        shell: bash
+        run: |
+          jar="$PWD/target/short-links.jar"
+          config="$PWD/config/application.properties"
+          cd "$(mktemp -d)"
+          printf 'create https://example.org/check-restart 2\nexit\n' | java -jar "$jar" "$config" > first.txt
+          grep -F 'Короткая ссылка: https://s.local/' first.txt
+          printf 'list\nexit\n' | java -jar "$jar" "$config" > second.txt
+          grep -F 'https://example.org/check-restart' second.txt
+          grep -F 'Переходы: 0/2' second.txt
       - uses: actions/upload-artifact@v4
         with:
           name: short-links
-          path: target/short-links.jar
+          path: |
+            target/short-links.jar
+            config/application.properties
           if-no-files-found: error
